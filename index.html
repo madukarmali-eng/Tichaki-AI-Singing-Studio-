@@ -1,541 +1,325 @@
 
-
 <!DOCTYPE html>
 <html lang="mr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tichaki AI Singing Studio</title>
+<title>टिचकी FM</title>
 
 <style>
 *{box-sizing:border-box}
 
 body{
  margin:0;
- padding:15px;
+ padding:20px 12px;
  font-family:Arial,sans-serif;
- background:linear-gradient(135deg,#dceeff,#eadcfb);
- color:#26345c;
-}
-
-.welcome{
- max-width:520px;
- min-height:90vh;
- margin:auto;
- padding:25px 18px;
- border-radius:25px;
- background:linear-gradient(145deg,#14245f,#6545a8);
  color:white;
- display:flex;
- flex-direction:column;
- justify-content:center;
- align-items:center;
  text-align:center;
- box-shadow:0 8px 25px #293c8c55;
+ background:linear-gradient(145deg,#100b2d,#35105c,#101c46);
 }
 
-.music-icon{font-size:75px;margin-bottom:15px}
+h1{color:#ffd45c;font-size:36px;margin:12px}
+.sub{color:#ddd;font-size:17px}
 
-.welcome h1{
- font-size:30px;
- margin:10px 0;
- color:#ffe49a;
+.section,.player{
+ max-width:520px;
+ margin:22px auto;
+ padding:22px;
+ border-radius:24px;
+ background:#ffffff12;
+ border:1px solid #ffffff25;
 }
 
-.welcome h2{
- font-size:23px;
- margin:8px 0;
+h2{color:#ffd45c}
+
+.disc{
+ width:190px;
+ height:190px;
+ margin:15px auto 25px;
+ border-radius:50%;
+ background:repeating-radial-gradient(circle,#17152b 0 5px,#33304c 6px 10px);
+ border:9px solid #d9b95d;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ box-shadow:0 0 25px #ffd45c70;
 }
 
-.welcome p{
- line-height:1.7;
+.disc span{
+ width:100px;
+ height:100px;
+ border-radius:50%;
+ background:linear-gradient(135deg,#ffd45c,#ff9b35);
+ color:#25133c;
+ font-weight:bold;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:21px;
+}
+
+.playing{animation:spin 5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+#songName{font-size:18px;margin:15px}
+audio{width:100%;margin:12px 0}
+
+button{
+ border:0;
+ border-radius:30px;
+ padding:13px 19px;
+ margin:6px;
+ background:#ffd45c;
+ color:#25133c;
  font-size:16px;
+ font-weight:bold;
 }
 
-.welcome .tag{
- color:#dce7ff;
+input{max-width:100%;margin:15px}
+
+#playlist{text-align:left;line-height:2}
+.item{
+ padding:9px;
+ border-bottom:1px solid #ffffff30;
+ overflow-wrap:anywhere;
+}
+
+.item button{padding:7px 12px;font-size:13px}
+
+.tv-title{
+ font-size:30px;
+ color:#ffd45c;
+}
+
+iframe{
+ width:100%;
+ height:250px;
+ border:0;
+ border-radius:12px;
+}
+
+footer{
+ margin:25px 0;
+ color:#ddd;
  font-size:14px;
 }
-
-.start-btn{
- width:100%;
- max-width:300px;
- padding:16px;
- margin-top:25px;
- border:0;
- border-radius:14px;
- background:linear-gradient(90deg,#ffcc66,#ff9c69);
- color:#26345c;
- font-size:19px;
- font-weight:bold;
- cursor:pointer;
-}
-
-.credit{
- margin-top:35px;
- font-size:13px;
- color:#e4e8ff;
-}
-
-.app{
- max-width:520px;
- margin:auto;
- background:white;
- padding:18px;
- border-radius:20px;
- box-shadow:0 5px 20px #9a9ac033;
-}
-
-h2{text-align:center;color:#536fc4}
-.sub{text-align:center;color:#777;font-size:13px}
-
-label{
- display:block;
- font-weight:bold;
- margin:17px 0 7px;
-}
-
-textarea,select{
- width:100%;
- padding:13px;
- border:1px solid #cbd5ed;
- border-radius:10px;
- font-size:15px;
- background:#f9faff;
- color:#26345c;
-}
-
-textarea{
- height:180px;
- resize:vertical;
-}
-
-#prompt{
- height:220px;
- min-height:180px;
-}
-
-.generate{
- width:100%;
- margin-top:18px;
- padding:15px;
- color:white;
- background:linear-gradient(90deg,#668de0,#a47bdf);
- border:0;
- border-radius:12px;
- font-size:17px;
- font-weight:bold;
- cursor:pointer;
-}
-
-.generate:disabled{
- opacity:.6;
-}
-
-.player{
- margin-top:22px;
- padding:16px;
- border-radius:15px;
- background:#f0edff;
- text-align:center;
-}
-
-audio{width:100%;margin-top:12px}
-
-.download{
- width:100%;
- margin-top:12px;
- padding:14px;
- background:#dceeff;
- color:#345a9c;
- border:0;
- border-radius:12px;
- font-weight:bold;
-}
-
-.back{
- width:100%;
- margin-top:15px;
- padding:12px;
- background:#e9edff;
- color:#40569b;
- border:0;
- border-radius:10px;
- font-weight:bold;
-}
-
-.note{
- font-size:12px;
- color:#777;
- text-align:center;
- margin-top:18px;
-}
-
-.hidden{display:none}
 </style>
 </head>
 
 <body>
 
-<!-- WELCOME SCREEN -->
-<div class="welcome" id="welcome">
-
- <div class="music-icon">🎵</div>
-
- <h1>सुस्वागतम!</h1>
-
- <h2>Tichaki AI Singing Studio</h2>
-
- <p>
- तुमचे शब्द... आता होतील सुंदर गाणे!
+<!-- ONLINE TV -->
+<div class="section">
+ <div class="tv-title">📺 टिचकी ऑनलाइन TV</div>
+ <p style="font-size:20px">ज्ञान • मनोरंजन • संस्कार</p>
+ <p style="color:#f5dfa5">
+ विद्यार्थ्यांसाठी शैक्षणिक व्हिडिओ,
+ प्रेरणादायी गीते आणि मनोरंजक कार्यक्रम!
  </p>
 
- <p class="tag">
- Marathi | Hindi | English
- </p>
-
- <p>
- 🎤 तुमचे स्वतःचे गीत तयार करा.<br>
- 🎼 आवडता संगीत प्रकार निवडा.<br>
- 🎧 गाणे ऐका आणि MP3 डाउनलोड करा.
- </p>
-
- <button class="start-btn" onclick="startStudio()">
- ✨ सुरुवात करा
- </button>
-
- <div class="credit">
- Created by कवी काव्यकुंज<br>
- मधुकर माळी | सोलापूर
- </div>
-
+ <iframe
+ src="https://www.youtube-nocookie.com/embed/videoseries?list=PLRL7grw6xXnc"
+ title="टिचकी ऑनलाइन TV"
+ allow="autoplay; encrypted-media; picture-in-picture"
+ allowfullscreen>
+ </iframe>
 </div>
 
-<!-- MAIN STUDIO -->
-<div class="app hidden" id="studio">
+<!-- FM PLAYER -->
+<h1>📻 टिचकी FM</h1>
+<div class="sub">आपले हक्काचे ऑनलाइन रेडिओ स्टेशन 🌺</div>
 
- <h2>🎵 Tichaki AI Singing Studio</h2>
- <p class="sub">Your Lyrics, Your Music!</p>
-
- <label>🎼 Select Song Generation Mode</label>
- <select id="mode" onchange="changeMode()">
-  <option value="lyrics">Lyrics to Song</option>
-  <option value="prompt">Prompt to Song</option>
- </select>
-
- <div id="lyricsBox">
-  <label>✍️ Enter Your Lyrics</label>
-  <textarea id="lyrics"
-   placeholder="इथे तुमचे संपूर्ण गाणे लिहा..."></textarea>
+<div class="player">
+ <div class="disc" id="disc">
+  <span>टिचकी FM</span>
  </div>
 
- <label>💡 Song Prompt / Music Instructions</label>
- <textarea id="prompt" placeholder="Create a beautiful and melodious song.
+ <div id="songName">गाणे निवडा</div>
 
-Music Style: Emotional Marathi Folk Melody.
-Mood: Sweet and heart-touching.
-Vocals: Expressive singing voice.
-Instruments: Harmonium, flute, guitar, tabla and dholki.
-Tempo: Medium and melodious.
-Arrangement: Soft flute introduction followed by expressive vocals.
+ <audio id="audio" controls></audio>
 
-Use the provided lyrics exactly as written.
-Do not change, translate, shorten or omit any lines."></textarea>
-
- <label>🌐 Select Song Language</label>
- <select id="language">
-  <option value="Marathi">Marathi</option>
-  <option value="Hindi">Hindi</option>
-  <option value="English">English</option>
- </select>
-
- <label>🎤 Select Singing Voice</label>
- <select id="voice">
-  <option value="male">Male Voice</option>
-  <option value="female">Female Voice</option>
-  <option value="duet">Duet Singing</option>
- </select>
-
- <label>🎼 Select Music Style</label>
- <select id="style">
-  <option value="Melody">Melody</option>
-  <option value="Romantic">Romantic</option>
-  <option value="Folk">Folk</option>
-  <option value="Devotional">Devotional</option>
-  <option value="Sad / Emotional">Sad / Emotional</option>
-  <option value="Patriotic">Patriotic</option>
- </select>
-
- <button class="generate" id="generateBtn"
- onclick="generateSong()">
- ✨ Generate Song
- </button>
-
- <div class="player">
-  <h3>🎧 Song Player</h3>
-
-  <p id="status">
-   Your generated song will appear here.
-  </p>
-
-  <audio id="audio" controls></audio>
-
-  <a id="download" download="Tichaki-AI-Song.mp3"
-   style="display:none;text-decoration:none">
-   <button class="download">⬇ Download MP3</button>
-  </a>
+ <div>
+  <button onclick="previousSong()">⏮ मागे</button>
+  <button onclick="togglePlay()" id="playBtn">▶️ प्ले</button>
+  <button onclick="nextSong()">पुढे ⏭</button>
  </div>
-
- <button class="back" onclick="backToWelcome()">
- ⬅ Welcome Screen
- </button>
-
- <p class="note">
- Powered by Tichaki AI Singing Studio
- </p>
-
 </div>
+
+<!-- MP3 UPLOAD -->
+<div class="section">
+ <h2>🎵 MP3 गाणी अपलोड करा</h2>
+ <p>तुमच्या मोबाईलमधून MP3 गाणी निवडा.</p>
+
+ <input
+ type="file"
+ id="files"
+ accept="audio/*"
+ multiple>
+
+ <p id="status">गाणी निवडलेली नाहीत.</p>
+</div>
+
+<!-- PLAYLIST -->
+<div class="section">
+ <h2>🎶 टिचकी FM Playlist</h2>
+ <div id="playlist">गाणी लोड होत आहेत...</div>
+</div>
+
+<footer>
+निर्मिती : कवी काव्यकुंज (मधुकर माळी), सोलापूर
+</footer>
 
 <script>
+const audio=document.getElementById("audio");
+const files=document.getElementById("files");
+const disc=document.getElementById("disc");
+const songName=document.getElementById("songName");
+const playBtn=document.getElementById("playBtn");
+const playlist=document.getElementById("playlist");
+const statusText=document.getElementById("status");
 
-const API_BASE =
-"https://ai-singing-mureka-api-madukarmali.workers.dev/;
+let songs=[];
+let current=0;
+let currentURL=null;
 
-let isGenerating = false;
+// Browser local database
+let db;
 
-function startStudio(){
- document.getElementById("welcome").classList.add("hidden");
- document.getElementById("studio").classList.remove("hidden");
- window.scrollTo(0,0);
-}
+const request=indexedDB.open("TichkiFMDatabase",1);
 
-function backToWelcome(){
- if(isGenerating) return;
- document.getElementById("studio").classList.add("hidden");
- document.getElementById("welcome").classList.remove("hidden");
- window.scrollTo(0,0);
-}
+request.onupgradeneeded=function(e){
+ db=e.target.result;
+ db.createObjectStore("songs",{keyPath:"id",autoIncrement:true});
+ db.createObjectStore("settings",{keyPath:"key"});
+};
 
-function changeMode(){
- const mode = document.getElementById("mode").value;
- const lyricsBox = document.getElementById("lyricsBox");
+request.onsuccess=function(e){
+ db=e.target.result;
+ loadSavedSongs();
+};
 
- if(mode === "prompt"){
-  lyricsBox.classList.add("hidden");
- }else{
-  lyricsBox.classList.remove("hidden");
- }
-}
+request.onerror=function(){
+ statusText.textContent="गाणी साठवता आली नाहीत.";
+};
 
-function setStatus(message){
- document.getElementById("status").textContent = message;
-}
-
-function getAudioUrl(data){
- if(!data) return "";
-
- if(typeof data === "string" &&
-    /^https?:\/\//i.test(data) &&
-    /\.(mp3|wav|m4a)(\?|$)/i.test(data)){
-  return data;
- }
-
- if(Array.isArray(data)){
-  for(const item of data){
-   const found = getAudioUrl(item);
-   if(found) return found;
-  }
- }
-
- if(typeof data === "object"){
-  const keys = [
-   "audio_url","url","song_url","mp3_url",
-   "stream_url","audio"
-  ];
-
-  for(const key of keys){
-   if(typeof data[key] === "string" &&
-      /^https?:\/\//i.test(data[key])){
-    return data[key];
+function loadSavedSongs(){
+ const tx=db.transaction(["songs","settings"],"readonly");
+ tx.objectStore("songs").getAll().onsuccess=function(e){
+  songs=e.target.result;
+  tx.objectStore("settings").get("current").onsuccess=function(ev){
+   current=ev.target.result?.value||0;
+   showPlaylist();
+   if(songs.length){
+    loadSong(Math.min(current,songs.length-1),false);
+   }else{
+    songName.textContent="गाणे निवडा";
+    statusText.textContent="अजून गाणी जोडलेली नाहीत.";
    }
-  }
-
-  for(const key of ["songs","data","result","output","choices"]){
-   if(data[key]){
-    const found = getAudioUrl(data[key]);
-    if(found) return found;
-   }
-  }
- }
-
- return "";
-}
-
-async function readResponse(response){
- const text = await response.text();
- let data;
-
- try{
-  data = JSON.parse(text);
- }catch(e){
-  throw new Error("Server कडून योग्य उत्तर मिळाले नाही.");
- }
-
- if(!response.ok){
-  const message =
-   data?.error?.message ||
-   data?.error ||
-   data?.message ||
-   "API Request Failed";
-
-  throw new Error(String(message));
- }
-
- return data;
-}
-
-async function generateSong(){
-
- if(isGenerating) return;
-
- const mode = document.getElementById("mode").value;
- const lyrics = document.getElementById("lyrics").value.trim();
- const prompt = document.getElementById("prompt").value.trim();
- const language = document.getElementById("language").value;
- const voice = document.getElementById("voice").value;
- const style = document.getElementById("style").value;
-
- if(mode === "lyrics" && !lyrics){
-  alert("कृपया आधी गाण्याचे Lyrics लिहा.");
-  return;
- }
-
- if(mode === "prompt" && !prompt){
-  alert("कृपया Song Prompt लिहा.");
-  return;
- }
-
- const voiceText =
- voice === "male" ? "male vocals" :
- voice === "female" ? "female vocals" :
- "male and female duet vocals";
-
- const finalPrompt =
- `${prompt}\nLanguage: ${language}.\nMusic Style: ${style}.\nVocals: ${voiceText}.`;
-
- const payload = {
-  mode:mode,
-  lyrics:lyrics,
-  prompt:finalPrompt,
-  language:language,
-  gender:voice === "duet" ? "male" : voice
+  };
  };
+}
 
- const button = document.getElementById("generateBtn");
- const audio = document.getElementById("audio");
- const download = document.getElementById("download");
+files.addEventListener("change",async function(){
+ const selected=Array.from(files.files);
+ if(!selected.length)return;
 
- isGenerating = true;
- button.disabled = true;
- button.textContent = "⏳ Generating...";
+ statusText.textContent="गाणी साठवली जात आहेत...";
 
- audio.removeAttribute("src");
- audio.load();
- download.style.display = "none";
-
- try{
-
-  setStatus("🎵 गाण्याची विनंती पाठवत आहे...");
-
-  const response = await fetch(API_BASE + "/generate",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify(payload)
+ const tx=db.transaction("songs","readwrite");
+ selected.forEach(file=>{
+  tx.objectStore("songs").add({
+   name:file.name,
+   blob:file
   });
+ });
 
-  const result = await readResponse(response);
+ tx.oncomplete=function(){
+  files.value="";
+  loadSavedSongs();
+  statusText.textContent="गाणी साठवली आहेत.";
+ };
+});
 
-  const taskId = result.id || result.task_id;
+function saveCurrent(){
+ const tx=db.transaction("settings","readwrite");
+ tx.objectStore("settings").put({
+  key:"current",
+  value:current
+ });
+}
 
-  if(!taskId){
-   const directUrl = getAudioUrl(result);
+function loadSong(index,autoplay=true){
+ if(!songs.length)return;
 
-   if(directUrl){
-    showSong(directUrl);
-    return;
-   }
+ current=(index+songs.length)%songs.length;
+ saveCurrent();
 
-   throw new Error("Task ID मिळाला नाही. Worker Response तपासा.");
-  }
+ if(currentURL)URL.revokeObjectURL(currentURL);
 
-  setStatus("🎼 गाणे तयार होत आहे. कृपया प्रतीक्षा करा.");
+ currentURL=URL.createObjectURL(songs[current].blob);
+ audio.src=currentURL;
+ songName.textContent=songs[current].name;
 
-  await checkSongStatus(taskId);
+ showPlaylist();
 
- }catch(error){
-
-  console.error(error);
-  setStatus("❌ त्रुटी: " + error.message);
-
- }finally{
-
-  isGenerating = false;
-  button.disabled = false;
-  button.textContent = "✨ Generate Song";
-
+ if(autoplay){
+  audio.play().catch(()=>{});
  }
 }
 
-async function checkSongStatus(taskId){
+function togglePlay(){
+ if(!songs.length){
+  alert("आधी MP3 गाणी निवडा.");
+  return;
+ }
+ if(audio.paused){
+  audio.play().catch(()=>{});
+ }else{
+  audio.pause();
+ }
+}
 
- for(let i=0;i<90;i++){
+function updatePlay(){
+ playBtn.textContent=audio.paused?"▶️ प्ले":"⏸ पॉज";
+ disc.classList.toggle("playing",!audio.paused);
+}
 
-  await new Promise(resolve=>setTimeout(resolve,5000));
+function nextSong(){
+ if(songs.length)loadSong(current+1);
+}
 
-  const response = await fetch(
-   API_BASE + "/status?id=" + encodeURIComponent(taskId)
-  );
+function previousSong(){
+ if(songs.length)loadSong(current-1);
+}
 
-  const data = await readResponse(response);
-  const status = String(data.status || "").toLowerCase();
-
-  if(["succeeded","success","completed"].includes(status)){
-
-   const audioUrl = getAudioUrl(data);
-
-   if(!audioUrl){
-    throw new Error("Audio URL मिळाली नाही.");
-   }
-
-   showSong(audioUrl);
-   return;
-  }
-
-  if(["failed","timeouted","timeout","cancelled","canceled"].includes(status)){
-   throw new Error(data.failed_reason || "गाणे तयार होऊ शकले नाही.");
-  }
-
-  setStatus("🎶 गाणे तयार होत आहे... " +
-   (i+1) + "/90");
+function showPlaylist(){
+ if(!songs.length){
+  playlist.textContent="अजून गाणी जोडलेली नाहीत.";
+  return;
  }
 
- throw new Error("वेळ संपली. पुन्हा प्रयत्न करा.");
+ playlist.innerHTML="";
+
+ songs.forEach((song,i)=>{
+  const item=document.createElement("div");
+  item.className="item";
+
+  const name=document.createElement("span");
+  name.textContent=(i+1)+". "+song.name+" ";
+
+  const btn=document.createElement("button");
+  btn.textContent="▶ ऐका";
+  btn.onclick=()=>loadSong(i);
+
+  item.appendChild(name);
+  item.appendChild(btn);
+  playlist.appendChild(item);
+ });
 }
 
-function showSong(url){
-
- const audio = document.getElementById("audio");
- const download = document.getElementById("download");
-
- audio.src = url;
- download.href = url;
- download.style.display = "block";
-
- setStatus("✅ तुमचे गाणे तयार झाले! ऐका आणि डाउनलोड करा.");
-
- audio.load();
-}
-
+audio.addEventListener("play",updatePlay);
+audio.addEventListener("pause",updatePlay);
+audio.addEventListener("ended",nextSong);
 </script>
 
 </body>
