@@ -134,6 +134,106 @@ footer{padding:25px 5px;color:#ddd;font-size:14px}
  </table>
 </section>
 
+<section id="image-to-text-studio" class="panel">
+  <h2>📸 Image to Text Studio</h2>
+  <p>फोटो किंवा पुस्तकाच्या पानातील मजकूर डिजिटल स्वरूपात मिळवा.</p>
+
+  <label for="ocrLanguage">भाषा निवडा</label>
+  <select id="ocrLanguage">
+    <option value="mar">मराठी</option>
+    <option value="hin">हिंदी</option>
+    <option value="eng">English</option>
+    <option value="mar+hin+eng">मिश्र भाषा</option>
+  </select>
+
+  <label for="ocrImage">फोटो अपलोड करा</label>
+  <input id="ocrImage" type="file" accept="image/*">
+
+  <button type="button" onclick="startImageOCR()">
+    🔍 फोटोमधील मजकूर काढा
+  </button>
+
+  <p id="ocrStatus">फोटो निवडल्यानंतर येथे स्थिती दिसेल.</p>
+
+  <label for="ocrResult">मिळालेला मजकूर</label>
+  <textarea id="ocrResult" rows="12"
+    placeholder="फोटोतील मजकूर येथे दिसेल..."></textarea>
+
+  <button type="button" onclick="copyOCRText()">📋 Copy Text</button>
+  <button type="button" onclick="downloadOCRText()">⬇️ Download TXT</button>
+  <button type="button" onclick="clearOCR()">Clear</button>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+<script>
+async function startImageOCR() {
+  const file = document.getElementById("ocrImage").files[0];
+  const language = document.getElementById("ocrLanguage").value;
+  const status = document.getElementById("ocrStatus");
+  const result = document.getElementById("ocrResult");
+
+  if (!file) {
+    alert("कृपया फोटो निवडा.");
+    return;
+  }
+
+  try {
+    status.textContent = "⏳ फोटो वाचला जात आहे...";
+    result.value = "";
+
+    const worker = await Tesseract.createWorker(language, 1, {
+      logger: info => {
+        if (info.status === "recognizing text") {
+          status.textContent =
+            "प्रगती: " + Math.round(info.progress * 100) + "%";
+        }
+      }
+    });
+
+    const response = await worker.recognize(file);
+    result.value = response.data.text;
+    await worker.terminate();
+
+    status.textContent = "✅ मजकूर यशस्वीपणे मिळाला.";
+  } catch (error) {
+    console.error(error);
+    status.textContent = "❌ त्रुटी: इंटरनेट किंवा OCR प्रक्रिया तपासा.";
+  }
+}
+
+function copyOCRText() {
+  const text = document.getElementById("ocrResult").value;
+  if (!text) return alert("कॉपी करण्यासाठी मजकूर नाही.");
+
+  navigator.clipboard.writeText(text)
+    .then(() => alert("मजकूर कॉपी झाला."))
+    .catch(() => alert("कॉपी करता आली नाही."));
+}
+
+function downloadOCRText() {
+  const text = document.getElementById("ocrResult").value;
+  if (!text) return alert("डाउनलोड करण्यासाठी मजकूर नाही.");
+
+  const blob = new Blob(["\uFEFF" + text], {
+    type: "text/plain;charset=utf-8"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "Image_To_Text.txt";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function clearOCR() {
+  document.getElementById("ocrImage").value = "";
+  document.getElementById("ocrResult").value = "";
+  document.getElementById("ocrStatus").textContent = "मजकूर साफ केला.";
+}
+</script>
+
 <!-- FM PLAYER -->
 <section class="player">
  <h2>📻 टिचकी FM रेडिओ</h2>
