@@ -455,6 +455,11 @@ audio.addEventListener("play",updatePlay);
 audio.addEventListener("pause",updatePlay);
 audio.addEventListener("ended",nextSong);
 </script>
-
+<script>
+function openImageText() {
+  document.getElementById("image-to-text-studio")
+    .scrollIntoView({ behavior: "smooth" });
+}
+</script>
 </body>
 </html>
